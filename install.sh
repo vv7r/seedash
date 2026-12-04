@@ -250,6 +250,55 @@ else
   warn "watchdog.sh introuvable dans $SCRIPT_DIR — ignorez ou créez-le manuellement"
 fi
 
+# ─── 9c. Service systemd utilisateur pour PM2 ────────────────────────────────
+sep "Service systemd PM2"
+if systemctl --user show-environment >/dev/null 2>&1; then
+  NODE_BIN="$(command -v node)"
+  PM2_JS="$(readlink -f "$(command -v pm2)")"
+  UNIT_DIR="$HOME/.config/systemd/user"
+  mkdir -p "$UNIT_DIR"
+  cat > "$UNIT_DIR/pm2.service" <<UNIT
+[Unit]
+Description=PM2 process manager (user)
+Documentation=https://pm2.keymetrics.io/
+After=network.target
+
+[Service]
+Type=forking
+LimitNOFILE=infinity
+LimitNPROC=infinity
+LimitCORE=infinity
+Environment=PATH=$(dirname "$NODE_BIN"):/usr/local/bin:/usr/bin:/bin
+Environment=PM2_HOME=$HOME/.pm2
+PIDFile=$HOME/.pm2/pm2.pid
+Restart=always
+RestartSec=5
+KillMode=mixed
+
+ExecStart=$NODE_BIN $PM2_JS resurrect
+ExecReload=$NODE_BIN $PM2_JS reload all
+ExecStop=$NODE_BIN $PM2_JS kill
+
+[Install]
+WantedBy=default.target
+UNIT
+  systemctl --user daemon-reload
+  pm2 kill >/dev/null 2>&1 || true
+  if systemctl --user enable --now pm2 >/dev/null 2>&1; then
+    sleep 3
+    if systemctl --user is-active pm2 >/dev/null 2>&1; then
+      ok "PM2 supervisé par systemd (survit aux fins de session)"
+    else
+      warn "Service pm2 créé mais inactif — vérifiez : systemctl --user status pm2"
+    fi
+  else
+    warn "Activation du service pm2 impossible — pm2 reste lancé manuellement"
+    pm2 resurrect >/dev/null 2>&1 || true
+  fi
+else
+  warn "systemd utilisateur indisponible — pm2 reste lancé manuellement"
+fi
+
 # ─── 10. Proxy Nginx ─────────────────────────────────────────────────────────
 sep "Configuration du proxy Nginx"
 NGINX_PROXY_DIR="$HOME/.apps/nginx/proxy.d"

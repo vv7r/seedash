@@ -11,6 +11,13 @@ versionnement selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
+## [1.7.16] - 2026-12-04
+
+### Ajouté
+- `install.sh` : étape 9c — création d'une unité systemd utilisateur `pm2.service` (`Restart=always`, `ExecStart=pm2 resurrect`) et bascule de PM2 sous systemd, pour que le daemon survive aux fins de session SSH et aux redémarrages de `cron.service` (cause des pertes d'apps pm2 et des 502)
+
+---
+
 ## [1.7.15] - 2026-12-04
 
 ### Sécurité
@@ -435,7 +442,8 @@ versionnement selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
-[Non publié]: https://github.com/vv7r/seedash/compare/v1.7.15...HEAD
+[Non publié]: https://github.com/vv7r/seedash/compare/v1.7.16...HEAD
+[1.7.16]: https://github.com/vv7r/seedash/compare/v1.7.15...v1.7.16
 [1.7.15]: https://github.com/vv7r/seedash/compare/v1.7.14...v1.7.15
 [1.7.14]: https://github.com/vv7r/seedash/compare/v1.7.13...v1.7.14
 [1.7.13]: https://github.com/vv7r/seedash/compare/v1.7.12...v1.7.13
