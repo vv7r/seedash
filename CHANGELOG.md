@@ -11,6 +11,13 @@ versionnement selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
+## [1.7.14] - 2026-12-04
+
+### Corrigé
+- `watchdog.sh` : quand `seedash` (ou `ultra-api`) est absent de PM2 alors que le daemon répond (`pm2 ping` OK), le watchdog tente désormais `pm2 resurrect` puis un démarrage direct (`ecosystem.config.js` pour seedash, script Python pour ultra-api) au lieu de boucler indéfiniment sur `pm2 restart` (« Process or Namespace seedash not found ») — l'app restait hors ligne et nginx renvoyait 502
+
+---
+
 ## [1.7.13] - 2026-11-08
 
 ### Sécurité
@@ -421,7 +428,8 @@ versionnement selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
-[Non publié]: https://github.com/vv7r/seedash/compare/v1.7.13...HEAD
+[Non publié]: https://github.com/vv7r/seedash/compare/v1.7.14...HEAD
+[1.7.14]: https://github.com/vv7r/seedash/compare/v1.7.13...v1.7.14
 [1.7.13]: https://github.com/vv7r/seedash/compare/v1.7.12...v1.7.13
 [1.7.12]: https://github.com/vv7r/seedash/compare/v1.7.11...v1.7.12
 [1.7.11]: https://github.com/vv7r/seedash/compare/v1.7.10...v1.7.11

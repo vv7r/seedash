@@ -79,8 +79,18 @@ if ! $NODE -e "
     r.on('end', () => process.exit(0));
   }).on('error', () => process.exit(1));
 " 2>/dev/null; then
-  log "seedash injoignable — restart"
-  $PM2 restart seedash --update-env 2>&1 | while IFS= read -r line; do log "$line"; done
+  if $PM2 describe seedash >/dev/null 2>&1; then
+    log "seedash injoignable — restart"
+    $PM2 restart seedash --update-env 2>&1 | while IFS= read -r line; do log "$line"; done
+  else
+    log "seedash absent de PM2 — resurrect"
+    $PM2 resurrect >/dev/null 2>&1 || true
+    if ! $PM2 describe seedash >/dev/null 2>&1; then
+      log "resurrect sans effet — démarrage via ecosystem.config.js"
+      ( cd "$SEEDASH_DIR" && $PM2 start ecosystem.config.js ) 2>&1 | while IFS= read -r line; do log "$line"; done
+    fi
+    $PM2 save --force >/dev/null 2>&1
+  fi
 fi
 
 # ── Vérifie ultra-api (URL + token lus depuis connections.json) ───────────
@@ -105,6 +115,17 @@ if [ -z "$UA_URL" ]; then
 elif [ -z "$TOKEN" ]; then
   log "token ultra-api non déchiffrable — skip"
 elif ! curl -sf -H "Authorization: Bearer $TOKEN" "$UA_URL" >/dev/null 2>&1; then
-  log "ultra-api injoignable ($UA_URL) — restart"
-  $PM2 restart ultra-api 2>&1 | while IFS= read -r line; do log "$line"; done
+  if $PM2 describe ultra-api >/dev/null 2>&1; then
+    log "ultra-api injoignable ($UA_URL) — restart"
+    $PM2 restart ultra-api 2>&1 | while IFS= read -r line; do log "$line"; done
+  else
+    log "ultra-api absent de PM2 — resurrect"
+    $PM2 resurrect >/dev/null 2>&1 || true
+    if ! $PM2 describe ultra-api >/dev/null 2>&1; then
+      log "resurrect sans effet — démarrage direct"
+      $PM2 start "$ULTRACC_DIR/stats_request.py" \
+        --name ultra-api --interpreter "$ULTRACC_DIR/bin/python" --cwd "$ULTRACC_DIR" 2>&1 | while IFS= read -r line; do log "$line"; done
+    fi
+    $PM2 save --force >/dev/null 2>&1
+  fi
 fi
