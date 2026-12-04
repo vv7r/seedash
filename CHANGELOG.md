@@ -11,6 +11,13 @@ versionnement selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
+## [1.7.15] - 2026-12-04
+
+### Sécurité
+- `package-lock.json` : `fast-xml-parser` 5.11.0 → 5.12.1 (GHSA-7cfw-w2rf-f3jc — déni de service ReDoS quadratique dans la validation d'attributs ; GHSA-474x-hrwr-fgx4 — consommation CPU quadratique sur balises non terminées) et mise à jour de ses dépendances transitives
+
+---
+
 ## [1.7.14] - 2026-12-04
 
 ### Corrigé
@@ -428,7 +435,8 @@ versionnement selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
-[Non publié]: https://github.com/vv7r/seedash/compare/v1.7.14...HEAD
+[Non publié]: https://github.com/vv7r/seedash/compare/v1.7.15...HEAD
+[1.7.15]: https://github.com/vv7r/seedash/compare/v1.7.14...v1.7.15
 [1.7.14]: https://github.com/vv7r/seedash/compare/v1.7.13...v1.7.14
 [1.7.13]: https://github.com/vv7r/seedash/compare/v1.7.12...v1.7.13
 [1.7.12]: https://github.com/vv7r/seedash/compare/v1.7.11...v1.7.12
